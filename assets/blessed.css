@@ -1,0 +1,462 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+
+:root {
+  --fail: #f87171;
+}
+
+body.blessed-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+body.blessed-page::before,
+body.blessed-page::after {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.blessed-page::before {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.98) 0 7%, rgba(255, 247, 210, 0.68) 16%, rgba(91, 200, 245, 0.28) 32%, rgba(0, 0, 0, 0) 64%),
+    repeating-radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.22) 0 7px, rgba(255, 255, 255, 0) 20px 52px);
+  filter: blur(10px);
+  transform: scale(0.52);
+}
+
+body.blessed-page::after {
+  background:
+    conic-gradient(from 0deg at 50% 36%, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.2), rgba(91, 200, 245, 0), rgba(255, 245, 190, 0.26), rgba(255, 255, 255, 0)),
+    radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 48%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+  transform: scale(0.62) rotate(0deg);
+}
+
+body.blessed-page.heaven-transition::before {
+  animation: tunnelBloom 9.5s cubic-bezier(0.25, 0.1, 0.2, 1) forwards;
+}
+
+body.blessed-page.heaven-transition::after {
+  animation: tunnelSpin 9.5s cubic-bezier(0.25, 0.1, 0.2, 1) forwards;
+}
+
+#blessed-scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#church-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  transition: transform 9.5s cubic-bezier(0.25, 0.1, 0.2, 1), opacity 8s ease, filter 8s ease;
+  will-change: transform, opacity;
+}
+
+body.blessed-page.heaven-transition #church-background {
+  opacity: 0.05;
+  filter: blur(6px) brightness(1.65);
+  transform: translateY(118vh) scale(1.08);
+}
+
+#heaven-whiteout,
+#server-background {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#heaven-whiteout {
+  z-index: 8;
+  background: #fff;
+  transition: opacity 3.5s ease;
+}
+
+#server-background {
+  z-index: 9;
+  object-fit: cover;
+  filter: brightness(1.04) contrast(1.05);
+  transition: opacity 5s ease;
+}
+
+#server-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
+  width: min(88vw, 980px);
+  color: #00ff41;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: clamp(12px, 2.4vw, 30px);
+  line-height: 1.8;
+  text-align: center;
+  text-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.95),
+    0 10px 16px rgba(0, 0, 0, 0.85),
+    0 0 4px rgba(0, 255, 65, 0.95),
+    0 0 18px rgba(0, 255, 65, 0.65);
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 2.8s ease 1.2s;
+}
+
+body.blessed-page.whiteout-complete #heaven-whiteout {
+  opacity: 1;
+}
+
+body.blessed-page.servers-reveal #server-background {
+  opacity: 1;
+}
+
+body.blessed-page.servers-reveal #server-message {
+  opacity: 1;
+}
+
+body.blessed-page.servers-reveal #heaven-whiteout {
+  opacity: 0;
+  transition-delay: 1s;
+  transition-duration: 4.5s;
+}
+
+body.blessed-page.servers-reveal #blessing-feedback {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+body.blessed-page.final-glitch {
+  background: #000;
+}
+
+body.blessed-page.final-glitch #blessed-scene {
+  animation: finalPageGlitch 0.16s steps(2, end) infinite;
+  filter: contrast(2.1) saturate(1.8);
+}
+
+body.blessed-page.final-glitch::before {
+  z-index: 20;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 0, 0, 0.22) 0 2px, rgba(0, 255, 65, 0.18) 2px 4px, transparent 4px 10px);
+  filter: none;
+  mix-blend-mode: screen;
+  opacity: 1;
+  transform: none;
+  animation: finalStaticFlash 0.09s steps(2, end) infinite;
+}
+
+body.blessed-page.final-glitch::after {
+  z-index: 21;
+  background: rgba(255, 255, 255, 0.18);
+  filter: none;
+  mix-blend-mode: screen;
+  opacity: 1;
+  transform: none;
+  animation: finalEraseBlink 0.32s steps(2, end) infinite;
+}
+
+body.blessed-page.page-erased {
+  background: #000;
+}
+
+.dolorosa-row {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0px, 0.6vw, 8px);
+  transform: translateX(-50%);
+}
+
+.dolorosa-shrine {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.dolorosa-shrine img {
+  display: block;
+  width: clamp(150px, 16vw, 270px);
+  height: auto;
+  filter: sepia(0.1) contrast(1.1) saturate(0.85);
+}
+
+.dolorosa-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+body.blessed-page.heaven-transition .dolorosa-row {
+  opacity: 0;
+  transform: translate(-50%, 40vh) scale(0.92);
+  transition: opacity 2.2s ease, transform 9.5s cubic-bezier(0.25, 0.1, 0.2, 1);
+}
+
+#reading-panel {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  transform: translate(-50%, -50%);
+  width: min(86vw, 760px);
+  min-height: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  transition: opacity 1.5s ease;
+}
+
+body.blessed-page.heaven-transition #reading-panel,
+body.blessed-page.heaven-transition .reading-caption {
+  opacity: 0;
+}
+
+#blessing-text {
+  width: 100%;
+  max-width: 100%;
+  color: #ff4b4b;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 75, 75, 0.12) 0 1px, transparent 1px 4px);
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: clamp(10px, 2.1vw, 28px);
+  line-height: 1.8;
+  text-align: center;
+  text-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.95),
+    0 10px 16px rgba(0, 0, 0, 0.85),
+    0 0 3px rgba(255, 75, 75, 0.7),
+    0 0 12px rgba(255, 28, 28, 0.45);
+  text-transform: uppercase;
+}
+
+.scroll-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.scroll-word {
+  display: inline-block;
+  margin-right: 0.18em;
+  transition: color 0.18s ease;
+}
+
+.scroll-word.is-active {
+  color: #ff8a8a;
+}
+
+#blessing-feedback {
+  position: absolute;
+  z-index: 4;
+  right: 26%;
+  bottom: 11%;
+  left: 26%;
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  color: #ff4b4b;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 75, 75, 0.12) 0 1px, transparent 1px 4px);
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: clamp(10px, 2.1vw, 28px);
+  line-height: 1.8;
+  text-align: center;
+  text-shadow:
+    0 0 3px rgba(255, 75, 75, 0.7),
+    0 0 12px rgba(255, 28, 28, 0.45);
+  text-transform: uppercase;
+}
+
+#blessing-feedback.ok {
+  background: none;
+  color: #00ff41;
+  animation: neonForgivenBlink 0.9s step-end infinite;
+  text-shadow:
+    0 0 4px rgba(0, 255, 65, 0.95),
+    0 0 14px rgba(0, 255, 65, 0.78),
+    0 0 34px rgba(0, 255, 65, 0.48);
+}
+
+body.blessed-page.heaven-transition #blessing-feedback.ok {
+  background: none;
+  color: #00ff41;
+  transition: transform 4.5s ease;
+  text-shadow:
+    0 0 6px rgba(0, 255, 65, 1),
+    0 0 22px rgba(0, 255, 65, 0.86),
+    0 0 52px rgba(0, 255, 65, 0.62);
+  transform: translateY(-8vh);
+}
+
+#blessing-feedback.fail {
+  color: var(--fail);
+}
+
+.reading-caption {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  z-index: 30;
+  margin: 0;
+  color: #fff;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+@keyframes tunnelBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.52);
+  }
+
+  28% {
+    opacity: 0.24;
+  }
+
+  68% {
+    opacity: 0.68;
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(3.1);
+  }
+}
+
+@keyframes neonForgivenBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes tunnelSpin {
+  0% {
+    opacity: 0;
+    transform: scale(0.62) rotate(0deg);
+  }
+
+  35% {
+    opacity: 0.16;
+  }
+
+  100% {
+    opacity: 0.6;
+    transform: scale(3.25) rotate(52deg);
+  }
+}
+
+@keyframes finalPageGlitch {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) skew(0deg);
+  }
+
+  25% {
+    opacity: 0.78;
+    transform: translate(-18px, 8px) skew(2deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translate(14px, -6px) skew(-2deg);
+  }
+
+  75% {
+    opacity: 0.55;
+    transform: translate(6px, 12px) skew(1deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) skew(0deg);
+  }
+}
+
+@keyframes finalStaticFlash {
+  0% {
+    opacity: 0.15;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
+
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes finalEraseBlink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 900px) {
+  #reading-panel {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(86vw, 760px);
+    min-height: auto;
+    padding: 0;
+  }
+
+  #blessing-text {
+    max-width: 100%;
+    font-size: clamp(14px, 1.95vw, 20px);
+    line-height: 1.68;
+  }
+
+  #blessing-feedback {
+    right: 22%;
+    bottom: 10%;
+    left: 22%;
+  }
+}
